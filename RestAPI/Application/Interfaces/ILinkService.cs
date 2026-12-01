@@ -2,18 +2,18 @@ using RestAPI.Models;
 
 namespace RestAPI.Application.Interfaces
 {
-    // Работа со ссылками: добавление, чтение, сохранение результатов проверки
+    // Link operations: add, read, and persist check results
     public interface ILinkService
     {
         Task<BulkAddResult> AddLinksAsync(AddLinksDTO request, CancellationToken ct = default);
 
-        // Все сохранённые ссылки (для ручной проверки)
+        // All stored links (for manual checks)
         Task<List<string>> GetAllLinksAsync(CancellationToken ct = default);
 
-        // Только активные ссылки (для фонового воркера)
+        // Active links only (for the background worker)
         Task<List<LinksModel>> GetActiveLinksAsync(CancellationToken ct = default);
 
-        // Сохраняет LastCheckedAt / LastStatusCode после проверки
+        // Persists LastCheckedAt / LastStatusCode after a check
         Task SaveCheckResultsAsync(IReadOnlyCollection<CheckResultDto> results, CancellationToken ct = default);
     }
 }

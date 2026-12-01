@@ -2,7 +2,7 @@ using RestAPI.Models;
 
 namespace RestAPI.Application.Interfaces
 {
-    // Проверка ссылки с отправкой алерта (и защитой от спама)
+    // Checks a link and sends an alert (with spam protection)
     public interface ILinkCheckService
     {
         Task<CheckResultDto> CheckAndNotifyAsync(string url, CancellationToken ct = default);

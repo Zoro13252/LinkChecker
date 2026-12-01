@@ -7,7 +7,7 @@ using RestAPI.Application.Options;
 
 namespace RestAPI.Infrastructure.Email
 {
-    // Отправка уведомлений по email через SMTP (секция "Email" в appsettings.json)
+    // Sends email notifications via SMTP ("Email" section in appsettings.json)
     public class EmailNotificationService : INotificationChannel
     {
         private readonly EmailOptions _options;
@@ -47,8 +47,8 @@ namespace RestAPI.Infrastructure.Email
                 return false;
             }
 
-            // SmtpClient принимает только ASCII-адреса: кириллические похожие буквы
-            // (например, «о» вместо «o») приводят к ошибке ещё до отправки.
+            // SmtpClient accepts ASCII addresses only: Cyrillic look-alike letters
+            // (e.g. Cyrillic "о" instead of "o") fail before sending.
             if (HasNonAscii(_options.FromAddress) || recipients.Any(HasNonAscii))
             {
                 _logger.LogError(
@@ -100,7 +100,7 @@ namespace RestAPI.Infrastructure.Email
             }
         }
 
-        // Тема = префикс + первая строка сообщения (+ URL, если он есть в тексте)
+        // Subject = prefix + first line of the message (+ URL if present)
         private string BuildSubject(string message)
         {
             var lines = message.Split(
@@ -121,7 +121,7 @@ namespace RestAPI.Infrastructure.Email
             return subject.Length > 200 ? subject[..200] : subject;
         }
 
-        // SmtpClient поддерживает только ASCII-адреса
+        // SmtpClient supports ASCII addresses only
         private static bool HasNonAscii(string value)
         {
             return value.Any(ch => ch > 127);

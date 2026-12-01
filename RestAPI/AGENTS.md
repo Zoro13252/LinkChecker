@@ -52,4 +52,4 @@ Routes are under `/links`:
 - `Workers/LinkMonitorWorker.cs` — background loop using interfaces only.
 - `Migrations/` — EF Core/Npgsql, single `Links` table (`AddLinkMetadata` adds `CreatedAt`, `LastCheckedAt`, `LastStatusCode`, `IsActive`).
 
-Comments, logs, and user-facing messages are in Russian; keep that style.
+Code comments are in English; log messages and user-facing strings are in Russian.

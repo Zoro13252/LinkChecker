@@ -5,8 +5,8 @@ using RestAPI.Models;
 
 namespace RestAPI.Workers
 {
-    // Фоновый мониторинг: периодически проверяет активные ссылки и шлёт алерты.
-    // Работает только через интерфейсы прикладного слоя.
+    // Background monitoring: periodically checks active links and sends alerts.
+    // Uses application-layer interfaces only.
     public class LinkMonitorWorker : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;
@@ -31,12 +31,12 @@ namespace RestAPI.Workers
             var interval = TimeSpan.FromSeconds(Math.Max(1, _options.CheckIntervalSeconds));
             _logger.LogInformation("Мониторинг ссылок запущен. Интервал проверки: {Interval} c.", interval.TotalSeconds);
 
-            // Цикл работает, пока приложение не остановят
+            // Loop runs until the app is stopped
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
                 {
-                    // Scope нужен для работы со scoped-сервисами (DbContext)
+                    // Scope is required for scoped services (DbContext)
                     using var scope = _scopeFactory.CreateScope();
                     var linkService = scope.ServiceProvider.GetRequiredService<ILinkService>();
 
@@ -50,7 +50,7 @@ namespace RestAPI.Workers
                         results.Add(await _linkCheckService.CheckAndNotifyAsync(link.Link, stoppingToken));
                     }
 
-                    // Сохраняем время проверки и последний статус-код
+                    // Persist the check time and last status code
                     await linkService.SaveCheckResultsAsync(results, stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

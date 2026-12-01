@@ -6,7 +6,7 @@ using RestAPI.Models;
 
 namespace RestAPI.Application.Services
 {
-    // Проверка ссылки + отправка алерта с защитой от спама (cooldown)
+    // Link check + alert delivery with spam protection (cooldown)
     public class LinkCheckService : ILinkCheckService
     {
         private readonly ILinkChecker _linkChecker;
@@ -14,7 +14,7 @@ namespace RestAPI.Application.Services
         private readonly MonitoringOptions _options;
         private readonly ILogger<LinkCheckService> _logger;
 
-        // Время последнего алерта по каждой ссылке (живёт в памяти процесса)
+        // Last alert time per link (kept in process memory)
         private readonly ConcurrentDictionary<string, DateTime> _lastAlert =
             new(StringComparer.OrdinalIgnoreCase);
 
@@ -30,7 +30,7 @@ namespace RestAPI.Application.Services
             _logger = logger;
         }
 
-        // Проверяет ссылку и, если она недоступна, отправляет алерт (не чаще cooldown)
+        // Checks a link and alerts if it is unavailable (no more often than the cooldown)
         public async Task<CheckResultDto> CheckAndNotifyAsync(string url, CancellationToken ct = default)
         {
             var result = await _linkChecker.CheckAsync(url, ct);
@@ -41,15 +41,15 @@ namespace RestAPI.Application.Services
             }
             else
             {
-                // Ссылка снова работает — сбрасываем cooldown,
-                // чтобы следующее падение сразу дало алерт
+                // The link works again — reset the cooldown
+                // so the next failure alerts immediately
                 _lastAlert.TryRemove(url, out _);
             }
 
             return result;
         }
 
-        // Ссылка считается упавшей при статусе >= 400 или при ошибке сети (0)
+        // A link is considered down on status >= 400 or a network error (0)
         private static bool IsUnavailable(CheckResultDto result)
         {
             return result.StatusCode is null or 0 or >= 400;
@@ -60,7 +60,7 @@ namespace RestAPI.Application.Services
             var cooldown = TimeSpan.FromMinutes(Math.Max(0, _options.AlertCooldownMinutes));
             var now = DateTime.UtcNow;
 
-            // Cooldown = 0 означает «не ограничивать»
+            // Cooldown = 0 means "no limit"
             if (cooldown > TimeSpan.Zero &&
                 _lastAlert.TryGetValue(result.Link, out var lastTime) &&
                 now - lastTime < cooldown)
@@ -81,7 +81,7 @@ namespace RestAPI.Application.Services
             }
             else
             {
-                // Не запоминаем время — попробуем отправить на следующем цикле
+                // Do not record the time — retry on the next cycle
                 _logger.LogWarning("Не удалось отправить алерт по {Url}", result.Link);
             }
         }

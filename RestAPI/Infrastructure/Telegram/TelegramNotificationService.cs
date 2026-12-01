@@ -4,13 +4,13 @@ using WTelegram;
 
 namespace RestAPI.Infrastructure.Telegram
 {
-    // Отправка уведомлений в Telegram через WTelegramClient (userbot).
-    // Реализуем IDisposable, чтобы корректно закрыть соединение при остановке приложения.
+    // Sends Telegram notifications via WTelegramClient (userbot).
+    // Implements IDisposable to close the connection cleanly on shutdown.
     public class TelegramNotificationService : INotificationChannel, IDisposable
     {
         private readonly IConfiguration _configuration;
 
-        // Семафор гарантирует, что два потока не начнут логиниться одновременно
+        // Semaphore ensures two threads never log in at the same time
         private readonly SemaphoreSlim _semaphore = new(1, 1);
 
         private Client? _client;
@@ -49,16 +49,16 @@ namespace RestAPI.Infrastructure.Telegram
             return Console.ReadLine()?.Trim();
         }
 
-        // Метод возвращает закешированный клиент или создает новый, если изменился appsettings.json
+        // Returns the cached client, or creates a new one if appsettings.json changed
         private async Task<Client> GetOrCreateClientAsync()
         {
             await _semaphore.WaitAsync();
             try
             {
-                // Формируем "слепок" текущих настроек из appsettings.json
+                // Build a signature of the current appsettings.json values
                 var newSignature = $"{_configuration["Connect:API-ID"]}|{_configuration["Connect:API-Hash"]}|{_configuration["Connect:Phone-Number"]}";
 
-                // Если клиент уже есть, но пользователь поменял настройки в файле — пересоздаем
+                // Recreate the client if the settings in the file changed
                 if (_client != null && _currentConfigSignature != newSignature)
                 {
                     Console.WriteLine("Настройки Telegram в appsettings.json изменились. Переподключение...");
@@ -66,7 +66,7 @@ namespace RestAPI.Infrastructure.Telegram
                     _client = null;
                 }
 
-                // Создаем и авторизуем клиент только один раз
+                // Create and authorize the client only once
                 if (_client == null)
                 {
                     Helpers.Log = (level, message) =>
@@ -107,7 +107,7 @@ namespace RestAPI.Infrastructure.Telegram
 
             try
             {
-                // Берем готовый закешированный клиент (не используем using, чтобы не закрыть его!)
+                // Use the cached client (no using: it must stay open!)
                 var client = await GetOrCreateClientAsync();
 
                 var resolved = await client.Contacts_ResolveUsername(username);
@@ -127,7 +127,7 @@ namespace RestAPI.Infrastructure.Telegram
             {
                 Console.WriteLine($"Ошибка при отправке сообщения: {ex.Message}");
 
-                // Если соединение разорвалось, сбрасываем кеш, чтобы при следующей попытке переподключиться
+                // Connection lost — clear the cache so the next attempt reconnects
                 _client?.Dispose();
                 _client = null;
 

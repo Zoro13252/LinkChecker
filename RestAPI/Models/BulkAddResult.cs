@@ -1,15 +1,15 @@
 namespace RestAPI.Models
 {
-    // Итог массового добавления ссылок
+    // Result of a bulk link insert
     public class BulkAddResult
     {
-        // Сколько корректных ссылок нашли в запросе
+        // Number of valid links found in the request
         public int Received { get; set; }
 
-        // Сколько ссылок реально сохранили
+        // Number of links actually stored
         public int Added { get; set; }
 
-        // Сколько ссылок уже были в базе
+        // Number of links that already existed in the database
         public int Skipped { get; set; }
     }
 }

@@ -1,12 +1,12 @@
 namespace RestAPI.Application.Interfaces
 {
-    // Рассылка уведомлений по всем включённым каналам (Telegram, email, ...)
+    // Sends notifications to all enabled channels (Telegram, email, ...)
     public interface INotificationService
     {
-        // Произвольное сообщение
+        // Arbitrary message
         Task<bool> SendAsync(string message, CancellationToken ct = default);
 
-        // Алерт о недоступной ссылке: URL + статус-код + ошибка
+        // Alert about an unavailable link: URL + status code + error
         Task<bool> SendAlertAsync(string url, int statusCode, string? error = null, CancellationToken ct = default);
     }
 }

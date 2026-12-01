@@ -25,7 +25,7 @@ namespace RestAPI.Infrastructure.Data
             {
                 entity.Property(x => x.Link).IsRequired();
 
-                // Значения по умолчанию нужны для уже существующих строк при миграции
+                // Defaults are needed for existing rows during migration
                 entity.Property(x => x.IsActive).HasDefaultValue(true);
                 entity.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
             });

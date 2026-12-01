@@ -1,33 +1,33 @@
 namespace RestAPI.Application.Options
 {
-    // Настройки email-уведомлений (секция "Email" в appsettings.json)
+    // Email notification settings ("Email" section in appsettings.json)
     public class EmailOptions
     {
         public const string SectionName = "Email";
 
-        // Включить канал email
+        // Enable the email channel
         public bool Enabled { get; set; }
 
-        // SMTP-сервер
+        // SMTP server
         public string Host { get; set; } = string.Empty;
         public int Port { get; set; } = 587;
         public bool UseSsl { get; set; } = true;
 
-        // Учётные данные SMTP (для Gmail — полный адрес и пароль приложения)
+        // SMTP credentials (for Gmail: full address and app password)
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
 
-        // Отправитель
+        // Sender
         public string FromAddress { get; set; } = string.Empty;
         public string? FromName { get; set; } = "RestAPI";
 
-        // Получатели письма
+        // Email recipients
         public List<string> ToAddresses { get; set; } = new();
 
-        // Префикс темы письма
+        // Email subject prefix
         public string SubjectPrefix { get; set; } = "[RestAPI]";
 
-        // Таймаут отправки одного письма, секунды
+        // Timeout for sending one email, seconds
         public int TimeoutSeconds { get; set; } = 15;
     }
 }

@@ -3,8 +3,8 @@ using RestAPI.Application.Interfaces;
 
 namespace RestAPI.Application.Services
 {
-    // Рассылает уведомление во все включённые каналы (Telegram, email, ...).
-    // Возвращает true, если сообщение ушло хотя бы в один канал.
+    // Sends a notification to every enabled channel (Telegram, email, ...).
+    // Returns true if at least one channel delivered the message.
     public class CompositeNotificationService : INotificationService
     {
         private readonly IReadOnlyList<INotificationChannel> _channels;
@@ -70,7 +70,7 @@ namespace RestAPI.Application.Services
             return SendAsync(BuildAlertText(url, statusCode, error), ct);
         }
 
-        // Понятный текст алерта: URL + статус-код + ошибка
+        // Human-readable alert text: URL + status code + error
         private static string BuildAlertText(string url, int statusCode, string? error)
         {
             var sb = new StringBuilder();

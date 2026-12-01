@@ -4,7 +4,7 @@ namespace RestAPI.Application.Services;
 
 public static class LinkParser1
 {
-    // Ловит http/https и голые домены
+    // Matches http/https URLs and bare domains
     private static readonly Regex UrlRegex = new Regex(
         @"(https?:\/\/[^\s,;|""']+)|((?:www\.)[^\s,;|""']+)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);

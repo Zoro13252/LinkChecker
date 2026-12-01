@@ -2,7 +2,7 @@ using RestAPI.Models;
 
 namespace RestAPI.Application.Interfaces
 {
-    // Проверка доступности ссылок
+    // Link availability checks
     public interface ILinkChecker
     {
         Task<CheckResultDto> CheckAsync(string url, CancellationToken ct = default);

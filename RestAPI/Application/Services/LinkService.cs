@@ -5,7 +5,7 @@ using RestAPI.Models;
 
 namespace RestAPI.Application.Services
 {
-    // Бизнес-логика работы со ссылками: добавление, чтение и сохранение метаданных
+    // Link business logic: add, read, and persist metadata
     public class LinkService : ILinkService
     {
         private readonly DataBaseContext _context;
@@ -15,23 +15,23 @@ namespace RestAPI.Application.Services
             _context = context;
         }
 
-        // Парсит входной текст/список и сохраняет только новые ссылки
+        // Parses the input text/list and stores only new links
         public async Task<BulkAddResult> AddLinksAsync(AddLinksDTO request, CancellationToken ct = default)
         {
-            // 1. Собираем все "сырые" строки
+            // 1. Collect all raw strings
             var raw = new List<string>();
             if (!string.IsNullOrWhiteSpace(request.RawText))
                 raw.Add(request.RawText);
             if (request.Links != null)
                 raw.AddRange(request.Links);
 
-            // 2. Парсим
+            // 2. Parse
             var urls = raw.SelectMany(LinkParser1.Parse).ToList();
 
             if (urls.Count == 0)
                 return new BulkAddResult();
 
-            // 3. Отсекаем те, что уже есть в базе
+            // 3. Skip links that already exist in the database
             var existing = await _context.Links
                 .Where(l => urls.Contains(l.Link))
                 .Select(l => l.Link)
@@ -47,7 +47,7 @@ namespace RestAPI.Application.Services
                 })
                 .ToList();
 
-            // 4. Сохраняем пачкой
+            // 4. Save in one batch
             if (toInsert.Count > 0)
             {
                 _context.Links.AddRange(toInsert);
@@ -62,7 +62,7 @@ namespace RestAPI.Application.Services
             };
         }
 
-        // Все сохранённые ссылки (для ручной проверки)
+        // All stored links (for manual checks)
         public Task<List<string>> GetAllLinksAsync(CancellationToken ct = default)
         {
             return _context.Links
@@ -70,7 +70,7 @@ namespace RestAPI.Application.Services
                 .ToListAsync(ct);
         }
 
-        // Только активные ссылки (для фонового воркера)
+        // Active links only (for the background worker)
         public Task<List<LinksModel>> GetActiveLinksAsync(CancellationToken ct = default)
         {
             return _context.Links
@@ -78,7 +78,7 @@ namespace RestAPI.Application.Services
                 .ToListAsync(ct);
         }
 
-        // Сохраняет результаты проверки: время проверки и последний статус-код
+        // Persists check results: check time and last status code
         public async Task SaveCheckResultsAsync(
             IReadOnlyCollection<CheckResultDto> results,
             CancellationToken ct = default)

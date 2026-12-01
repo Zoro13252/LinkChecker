@@ -4,7 +4,7 @@ using RestAPI.Models;
 
 namespace RestAPI.Controllers
 {
-    // Тонкий контроллер: только приём запроса и вызов сервисов через интерфейсы
+    // Thin controller: accepts requests and calls services through interfaces only
     [ApiController]
     [Route("links")]
     public class LinksController : ControllerBase
@@ -56,7 +56,7 @@ namespace RestAPI.Controllers
             return SendTestToChannelAsync("Email", text, ct);
         }
 
-        // Тест всех включённых каналов сразу
+        // Test all enabled channels at once
         [HttpPost("test-notify")]
         public async Task<IActionResult> TestNotify([FromQuery] string text, CancellationToken ct)
         {
@@ -64,7 +64,7 @@ namespace RestAPI.Controllers
             return sent ? Ok("Отправлено") : BadRequest("Ошибка отправки");
         }
 
-        // Отправляет тестовое сообщение в конкретный канал по имени
+        // Sends a test message to a specific channel by name
         private async Task<IActionResult> SendTestToChannelAsync(
             string channelName,
             string text,

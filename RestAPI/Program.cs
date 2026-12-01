@@ -13,15 +13,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<DataBaseContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DataBase")));
 
-// Настройки мониторинга из appsettings.json (секция "Monitoring")
+// Monitoring settings from appsettings.json ("Monitoring" section)
 builder.Services.Configure<MonitoringOptions>(
     builder.Configuration.GetSection(MonitoringOptions.SectionName));
 
-// Настройки email-уведомлений (секция "Email")
+// Email notification settings ("Email" section)
 builder.Services.Configure<EmailOptions>(
     builder.Configuration.GetSection(EmailOptions.SectionName));
 
-// HTTP-клиент для проверки ссылок с таймаутом из конфига
+// HTTP client for link checks, timeout taken from config
 var requestTimeoutSeconds = builder.Configuration
     .GetValue<int?>("Monitoring:RequestTimeoutSeconds") ?? 15;
 
@@ -30,12 +30,12 @@ builder.Services.AddHttpClient(HttpLinkChecker.HttpClientName, client =>
     client.Timeout = TimeSpan.FromSeconds(Math.Max(1, requestTimeoutSeconds));
 });
 
-// Интерфейс → реализация
+// Interface → implementation
 builder.Services.AddScoped<ILinkService, LinkService>();
 builder.Services.AddSingleton<ILinkChecker, HttpLinkChecker>();
 builder.Services.AddSingleton<ILinkCheckService, LinkCheckService>();
 
-// Каналы уведомлений: Telegram + email (email включается флагом Email:Enabled)
+// Notification channels: Telegram + email (email is toggled by Email:Enabled)
 builder.Services.AddSingleton<INotificationChannel, TelegramNotificationService>();
 builder.Services.AddSingleton<INotificationChannel, EmailNotificationService>();
 builder.Services.AddSingleton<INotificationService, CompositeNotificationService>();

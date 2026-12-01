@@ -1,15 +1,15 @@
 namespace RestAPI.Application.Interfaces
 {
-    // Один канал доставки уведомлений (Telegram, email и т.п.)
+    // A single notification delivery channel (Telegram, email, etc.)
     public interface INotificationChannel
     {
-        // Имя канала для логов и тестовых endpoint'ов
+        // Channel name used in logs and test endpoints
         string Name { get; }
 
-        // Включён ли канал в данный момент
+        // Whether the channel is currently enabled
         bool IsEnabled { get; }
 
-        // Отправка произвольного сообщения. false — отправить не удалось.
+        // Sends an arbitrary message. false means delivery failed.
         Task<bool> SendAsync(string message, CancellationToken ct = default);
     }
 }

@@ -1,17 +1,17 @@
 namespace RestAPI.Application.Options
 {
-    // Настройки мониторинга ссылок (секция "Monitoring" в appsettings.json)
+    // Link monitoring settings ("Monitoring" section in appsettings.json)
     public class MonitoringOptions
     {
         public const string SectionName = "Monitoring";
 
-        // Интервал между проверками всех ссылок, секунды
+        // Interval between full link checks, seconds
         public int CheckIntervalSeconds { get; set; } = 30;
 
-        // Сколько минут не повторять алерт по одной и той же ссылке
+        // Minutes to wait before repeating an alert for the same link
         public int AlertCooldownMinutes { get; set; } = 15;
 
-        // Таймаут одного HTTP-запроса при проверке, секунды
+        // Timeout for a single HTTP check, seconds
         public int RequestTimeoutSeconds { get; set; } = 15;
     }
 }

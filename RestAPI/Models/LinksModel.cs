@@ -5,16 +5,16 @@
         public int Id { get; set; }
         public string Link { get; set; } = string.Empty;
 
-        // Когда ссылка добавлена
+        // When the link was added
         public DateTime CreatedAt { get; set; }
 
-        // Когда последний раз проверяли (null — ещё ни разу)
+        // Last check time (null — never checked)
         public DateTime? LastCheckedAt { get; set; }
 
-        // Статус-код последней проверки (0 — нет ответа, null — ещё не проверяли)
+        // Last check status code (0 — no response, null — not checked yet)
         public int? LastStatusCode { get; set; }
 
-        // Участвует ли ссылка в фоновой проверке
+        // Whether the link is included in background checks
         public bool IsActive { get; set; } = true;
     }
 }
