@@ -1,28 +1,29 @@
-﻿using Microsoft.Extensions.Configuration;
-using RestAPI.Interface;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
+using RestAPI.Application.Interfaces;
 using TL;
 using WTelegram;
 
-namespace RestAPI.Services
+namespace RestAPI.Infrastructure.Telegram
 {
-    // Реализуем IDisposable, чтобы корректно закрыть соединение при остановке приложения
-    public class MessageInTG : ISendMessage, IDisposable
+    // Отправка уведомлений в Telegram через WTelegramClient (userbot).
+    // Реализуем IDisposable, чтобы корректно закрыть соединение при остановке приложения.
+    public class TelegramNotificationService : INotificationChannel, IDisposable
     {
         private readonly IConfiguration _configuration;
-        
+
         // Семафор гарантирует, что два потока не начнут логиниться одновременно
         private readonly SemaphoreSlim _semaphore = new(1, 1);
-        
+
         private Client? _client;
         private string _currentConfigSignature = string.Empty;
 
-        public MessageInTG(IConfiguration configuration)
+        public TelegramNotificationService(IConfiguration configuration)
         {
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         }
+
+        public string Name => "Telegram";
+
+        public bool IsEnabled => true;
 
         private string? ConfigProvider(string what)
         {
@@ -88,34 +89,48 @@ namespace RestAPI.Services
             }
         }
 
-        public async Task<bool> SendMessageAsync(string messageText)
+        public async Task<bool> SendAsync(string message, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                Console.WriteLine("Не задан текст сообщения.");
+                return false;
+            }
+
+            var username = _configuration["Connect:Username"]?.TrimStart('@');
+
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                Console.WriteLine("В appsettings.json не задан Connect:Username.");
+                return false;
+            }
+
             try
             {
                 // Берем готовый закешированный клиент (не используем using, чтобы не закрыть его!)
                 var client = await GetOrCreateClientAsync();
 
-                var resolved = await client.Contacts_ResolveUsername(_configuration["Connect:Username"].TrimStart('@'));
+                var resolved = await client.Contacts_ResolveUsername(username);
 
                 if (resolved.User != null)
                 {
                     InputPeer peer = resolved.User;
-                    await client.SendMessageAsync(peer, messageText);
-                    Console.WriteLine($"Сообщение успешно отправлено для {_configuration["Connect:Username"]}!");
+                    await client.SendMessageAsync(peer, message);
+                    Console.WriteLine($"Сообщение успешно отправлено для {username}!");
                     return true;
                 }
 
-                Console.WriteLine($"Пользователь {_configuration["Connect:Username"]} не найден.");
+                Console.WriteLine($"Пользователь {username} не найден.");
                 return false;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Ошибка при отправке сообщения: {ex.Message}");
-                
+
                 // Если соединение разорвалось, сбрасываем кеш, чтобы при следующей попытке переподключиться
                 _client?.Dispose();
                 _client = null;
-                
+
                 return false;
             }
         }

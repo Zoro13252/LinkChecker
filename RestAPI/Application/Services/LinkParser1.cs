@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace RestAPI.Services;
+namespace RestAPI.Application.Services;
 
 public static class LinkParser1
 {

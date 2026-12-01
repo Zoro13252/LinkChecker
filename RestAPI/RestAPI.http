@@ -1,7 +1,7 @@
 @RestAPI_HostAddress = http://localhost:5109
 
-### Добавить ссылки из текста
-POST {{RestAPI_HostAddress}}/Get/bulk
+### Добавить ссылки текстом
+POST {{RestAPI_HostAddress}}/links/bulk
 Content-Type: application/json
 
 {
@@ -9,16 +9,22 @@ Content-Type: application/json
 }
 
 ### Добавить ссылки списком
-POST {{RestAPI_HostAddress}}/Get/bulk
+POST {{RestAPI_HostAddress}}/links/bulk
 Content-Type: application/json
 
 {
   "links": ["https://example.com", "example.org"]
 }
 
-### Проверить все сохраненные ссылки
-GET {{RestAPI_HostAddress}}/Get/checkUrl
+### Проверить все ссылки (без отправки алертов)
+GET {{RestAPI_HostAddress}}/links/check
 Accept: application/json
 
-### Тест отправки в Telegram
-POST {{RestAPI_HostAddress}}/Get/test-tg?text=Hello
+### Тест отправки сообщения в Telegram
+POST {{RestAPI_HostAddress}}/links/test-tg?text=Hello
+
+### Тест отправки email
+POST {{RestAPI_HostAddress}}/links/test-email?text=Hello
+
+### Тест всех включённых каналов уведомлений
+POST {{RestAPI_HostAddress}}/links/test-notify?text=Hello
